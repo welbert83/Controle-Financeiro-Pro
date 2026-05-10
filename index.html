@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA FINANCEIRO ALPHA V8 - ULTIMATE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505; --card: #111111; --neon: #00f2ff; --text: #ffffff;
+            --success: #00ff88; --danger: #ff3131; --warning: #ffbd2e; --border: #222222;
+            --overlay: rgba(0,0,0,0.8);
+        }
+        body.theme-light {
+            --bg: #f0f2f5; --card: #ffffff; --neon: #0052ff; --text: #1a1a1a;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --border: #d1d5db;
+        }
+        body.theme-gold { --neon: #ffaa00; }
+        body.theme-matrix { --neon: #00ff41; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); transition: 0.3s; overflow-x: hidden; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* Sidebar & Overlay */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 1500; backdrop-filter: blur(4px); }
+        .sidebar { position: fixed; left: -320px; top: 0; width: 320px; height: 100%; background: var(--card); border-right: 2px solid var(--neon); transition: 0.4s; z-index: 2000; padding: 30px; }
+        .sidebar.active { left: 0; }
+        .nav-item { padding: 15px; margin-bottom: 10px; cursor: pointer; border-radius: 8px; display: flex; align-items: center; gap: 15px; font-weight: 600; transition: 0.2s; border: 1px solid transparent; }
+        .nav-item:hover { background: rgba(0, 242, 255, 0.1); border-color: var(--neon); color: var(--neon); }
+
+        /* Layout */
+        header { padding: 20px 40px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .card { background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        
+        /* Grid das Estatísticas */
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-box { background: var(--card); border-left: 4px solid var(--neon); padding: 20px; border-radius: 8px; border: 1px solid var(--border); }
+        .stat-box small { text-transform: uppercase; font-size: 11px; opacity: 0.6; font-weight: 700; }
+        .stat-box div { font-size: 24px; font-weight: 800; margin-top: 5px; color: var(--neon); }
+
+        /* Formulários Detalhados */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 12px; font-weight: 700; opacity: 0.8; }
+        input, select, textarea { background: rgba(0,0,0,0.2); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 6px; }
+        input:focus { border-color: var(--neon); outline: none; }
+
+        /* Tabelas Profissionais */
+        .table-res { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); background: var(--card); }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { background: rgba(0,0,0,0.3); padding: 15px; text-align: left; font-size: 11px; color: var(--neon); text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .btn-del { color: var(--danger); border: 1px solid var(--danger); background: transparent; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold; }
+        .btn-del:hover { background: var(--danger); color: white; }
+
+        /* Versículos e Ferramentas */
+        .float-btns { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 3000; }
+        .btn-circle { width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--neon); background: var(--card); color: var(--neon); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 15px var(--neon); transition: 0.3s; }
+        .btn-circle:hover { transform: scale(1.1); background: var(--neon); color: #000; }
+    </style>
+</head>
+<body>
+
+<div id="overlay" onclick="UI.closeSide()"></div>
+
+<div class="sidebar" id="sidebar">
+    <h2 class="orbitron" style="color:var(--neon); margin-bottom:40px;">ALPHA ULTIMATE</h2>
+    <div class="nav-item" onclick="UI.nav('dash')">📊 DASHBOARD</div>
+    <div class="nav-item" onclick="UI.nav('ent')">📥 ENTRADAS</div>
+    <div class="nav-item" onclick="UI.nav('sai')">📤 SAÍDAS</div>
+    <div class="nav-item" onclick="UI.nav('inv')">📈 INVESTIMENTOS</div>
+    <div class="nav-item" onclick="UI.nav('rel')">📋 AUDITORIA DETALHADA</div>
+    <div class="nav-item" onclick="UI.nav('cfg')">⚙ CONFIGURAÇÕES</div>
+</div>
+
+<header>
+    <button class="btn-circle" style="border-radius:8px; width:auto; padding:0 20px; height:40px; font-size:14px;" onclick="UI.openSide()">☰ MENU</button>
+    <h3 id="pageTitle" class="orbitron" style="font-size:18px;">GERENCIADOR PRO</h3>
+    <div id="clock" class="orbitron" style="font-size:14px; color:var(--neon)">00:00:00</div>
+</header>
+
+<main class="container" id="app"></main>
+
+<div class="float-btns">
+    <button class="btn-circle" onclick="Core.showBible()">📖</button>
+    <button class="btn-circle" onclick="UI.toggleTheme()">🌓</button>
+</div>
+
+<script>
+    // SISTEMA DE DADOS - CENTRALIZADO
+    const Core = {
+        db: JSON.parse(localStorage.getItem('V8_PRO_DATA')) || {
+            config: {
+                user: "Comandante",
+                categorias: ["Salário", "Freelance", "Aluguel", "Alimentação", "Transporte", "Lazer"],
+                corretoras: ["Binance", "XP", "NuInvest"],
+                pagamentos: ["PIX", "Crédito", "Débito", "Espécie"]
+            },
+            entradas: [],
+            saidas: [],
+            investimentos: []
+        },
+
+        save() { localStorage.setItem('V8_PRO_DATA', JSON.stringify(this.db)); },
+
+        add(cat, obj) { this.db[cat].push({ id: Date.now(), ...obj }); this.save(); },
+
+        remove(cat, id) {
+            if(confirm("Tem certeza que deseja excluir?")) {
+                this.db[cat] = this.db[cat].filter(i => i.id !== id);
+                this.save();
+                UI.render();
+            }
+        },
+
+        showBible() {
+            const verses = [
+                "Os planos bem examinados levam à fartura. (Pv 21:5)",
+                "O Senhor é meu pastor, nada me faltará. (Sl 23:1)",
+                "Seja fiel no pouco e sobre o muito te colocarei. (Mt 25:21)"
+            ];
+            alert("📖 MENSAGEM BÍBLICA:\n\n" + verses[Math.floor(Math.random() * verses.length)]);
+        }
+    };
+
+    // INTERFACE - CENTRALIZADA
+    const UI = {
+        current: 'dash',
+
+        openSide() { 
+            document.getElementById('sidebar').classList.add('active'); 
+            document.getElementById('overlay').style.display = 'block';
+        },
+
+        closeSide() { 
+            document.getElementById('sidebar').classList.remove('active'); 
+            document.getElementById('overlay').style.display = 'none';
+        },
+
+        nav(view) { this.current = view; this.closeSide(); this.render(); },
+
+        toggleTheme() { document.body.classList.toggle('theme-light'); },
+
+        render() {
+            const app = document.getElementById('app');
+            const title = document.getElementById('pageTitle');
+            const d = Core.db;
+
+            if(this.current === 'dash') {
+                title.innerText = "DASHBOARD CENTRAL";
+                const totalE = d.entradas.reduce((a,b)=>a+b.valor, 0);
+                const totalS = d.saidas.reduce((a,b)=>a+b.vParc, 0);
+                const totalI = d.investimentos.reduce((a,b)=>a+b.atu, 0);
+
+                app.innerHTML = `
+                    <div class="grid-stats">
+                        <div class="stat-box"><small>Receita Estimada</small><div>R$ ${totalE.toFixed(2)}</div></div>
+                        <div class="stat-box"><small>Despesa Mensal</small><div style="color:var(--danger)">R$ ${totalS.toFixed(2)}</div></div>
+                        <div class="stat-box"><small>Patrimônio Ativo</small><div style="color:var(--success)">R$ ${totalI.toFixed(2)}</div></div>
+                        <div class="stat-box"><small>Balanço Livre</small><div>R$ ${(totalE - totalS).toFixed(2)}</div></div>
+                    </div>
+                `;
+            }
+
+            if(this.current === 'ent') {
+                title.innerText = "CONTROLE DE ENTRADAS";
+                app.innerHTML = `
+                    <div class="card">
+                        <div class="form-grid">
+                            <div class="field"><label>Data</label><input type="date" id="e_data"></div>
+                            <div class="field"><label>Descrição Detalhada</label><input type="text" id="e_desc" placeholder="Ex: Pagamento Projeto X"></div>
+                            <div class="field"><label>Valor R$</label><input type="number" id="e_val"></div>
+                            <div class="field"><label>Categoria</label><select id="e_cat">${d.config.categorias.map(c=>`<option>${c}</option>`)}</select></div>
+                            <div class="field"><label>Recebido via</label><select id="e_met">${d.config.pagamentos.map(p=>`<option>${p}</option>`)}</select></div>
+                        </div><br>
+                        <button class="btn-circle" style="width:100%; border-radius:8px; height:45px;" onclick="UI.saveEnt()">LANÇAR RECEITA</button>
+                    </div>
+                    <div class="table-res">
+                        <table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Método</th><th>Valor</th><th>Ação</th></tr></thead>
+                        <tbody>${d.entradas.map(i => `<tr><td>${i.data}</td><td>${i.desc}</td><td>${i.cat}</td><td>${i.met}</td><td>R$ ${i.valor.toFixed(2)}</td><td><button class="btn-del" onclick="Core.remove('entradas',${i.id})">APAGAR</button></td></tr>`).join('')}</tbody></table>
+                    </div>`;
+            }
+
+            if(this.current === 'sai') {
+                title.innerText = "GESTÃO DE SAÍDAS";
+                app.innerHTML = `
+                    <div class="card">
+                        <div class="form-grid">
+                            <div class="field"><label>Vencimento</label><input type="date" id="s_data"></div>
+                            <div class="field"><label>Item/Serviço</label><input type="text" id="s_desc"></div>
+                            <div class="field"><label>Valor Total</label><input type="number" id="s_tot"></div>
+                            <div class="field"><label>Parcelas</label><input type="number" id="s_tp" value="1"></div>
+                            <div class="field"><label>Pagas</label><input type="number" id="s_pg" value="0"></div>
+                        </div><br>
+                        <button class="btn-circle" style="width:100%; border-radius:8px; height:45px; border-color:var(--danger); color:var(--danger);" onclick="UI.saveSai()">LANÇAR DESPESA</button>
+                    </div>
+                    <div class="table-res">
+                        <table><thead><tr><th>Vencimento</th><th>Descrição</th><th>Total</th><th>Progresso</th><th>V. Parcela</th><th>Restante</th><th>Ação</th></tr></thead>
+                        <tbody>${d.saidas.map(i => `<tr><td>${i.data}</td><td>${i.desc}</td><td>R$ ${i.total.toFixed(2)}</td><td>${i.pg}/${i.tp}</td><td>R$ ${i.vParc.toFixed(2)}</td><td>R$ ${(i.total - (i.vParc*i.pg)).toFixed(2)}</td><td><button class="btn-del" onclick="Core.remove('saidas',${i.id})">APAGAR</button></td></tr>`).join('')}</tbody></table>
+                    </div>`;
+            }
+
+            if(this.current === 'inv') {
+                title.innerText = "WALL STREET PRO";
+                app.innerHTML = `
+                    <div class="card">
+                        <div class="form-grid">
+                            <div class="field"><label>Ativo</label><input type="text" id="i_at"></div>
+                            <div class="field"><label>Corretora</label><select id="i_co">${d.config.corretoras.map(c=>`<option>${c}</option>`)}</select></div>
+                            <div class="field"><label>Vl Investido</label><input type="number" id="i_ini"></div>
+                            <div class="field"><label>Vl Atual</label><input type="number" id="i_atu"></div>
+                        </div><br>
+                        <button class="btn-circle" style="width:100%; border-radius:8px; height:45px; border-color:var(--success); color:var(--success);" onclick="UI.saveInv()">ATUALIZAR CARTEIRA</button>
+                    </div>
+                    <div class="table-res">
+                        <table><thead><tr><th>Ativo</th><th>Corretora</th><th>Custo Médio</th><th>Valor Atual</th><th>Lucro/Prejuízo</th><th>Ação</th></tr></thead>
+                        <tbody>${d.investimentos.map(i => `<tr><td>${i.at}</td><td>${i.co}</td><td>R$ ${i.ini.toFixed(2)}</td><td>R$ ${i.atu.toFixed(2)}</td><td style="color:${i.atu>=i.ini?'var(--success)':'var(--danger)'}">R$ ${(i.atu-i.ini).toFixed(2)}</td><td><button class="btn-del" onclick="Core.remove('investimentos',${i.id})">APAGAR</button></td></tr>`).join('')}</tbody></table>
+                    </div>`;
+            }
+
+            if(this.current === 'rel') {
+                title.innerText = "AUDITORIA COMPLETA";
+                app.innerHTML = `
+                    <div class="card">
+                        <h2 class="orbitron">MOVIMENTAÇÕES DETALHADAS</h2><br>
+                        <div class="table-res">
+                            <table><thead><tr><th>Tipo</th><th>Data</th><th>Descrição Detalhada</th><th>Categoria</th><th>Valor</th></tr></thead>
+                            <tbody>
+                                ${d.entradas.map(e => `<tr><td>[+] ENTRADA</td><td>${e.data}</td><td>${e.desc}</td><td>${e.cat}</td><td style="color:var(--success)">R$ ${e.valor.toFixed(2)}</td></tr>`).join('')}
+                                ${d.saidas.map(s => `<tr><td>[-] SAÍDA</td><td>${s.data}</td><td>${s.desc}</td><td>DESPESA</td><td style="color:var(--danger)">R$ ${s.total.toFixed(2)}</td></tr>`).join('')}
+                            </tbody></table>
+                        </div><br>
+                        <button class="btn-circle" style="width:100%; border-radius:8px; height:45px;" onclick="window.print()">EXPORTAR PARA PDF</button>
+                    </div>`;
+            }
+
+            if(this.current === 'cfg') {
+                title.innerText = "CENTRO DE COMANDO";
+                app.innerHTML = `
+                    <div class="card">
+                        <h3>PERSONALIZAR OPÇÕES</h3><br>
+                        <div class="form-grid">
+                            <div class="field"><label>Nova Categoria</label><input type="text" id="c_cat"><button onclick="UI.addCfg('categorias','c_cat')">ADD</button></div>
+                            <div class="field"><label>Nova Corretora</label><input type="text" id="c_corr"><button onclick="UI.addCfg('corretoras','c_corr')">ADD</button></div>
+                            <div class="field"><label>Novo Método Pagto</label><input type="text" id="c_pag"><button onclick="UI.addCfg('pagamentos','c_pag')">ADD</button></div>
+                        </div>
+                        <br><hr style="border:1px solid var(--border)"><br>
+                        <h3>TEMAS</h3><br>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn-circle" style="width:auto; padding:10px; border-radius:8px;" onclick="UI.setTheme('dark')">Dark Cyber</button>
+                            <button class="btn-circle" style="width:auto; padding:10px; border-radius:8px;" onclick="UI.setTheme('light')">High Light</button>
+                            <button class="btn-circle" style="width:auto; padding:10px; border-radius:8px;" onclick="UI.setTheme('gold')">Luxury Gold</button>
+                            <button class="btn-circle" style="width:auto; padding:10px; border-radius:8px;" onclick="UI.setTheme('matrix')">Matrix</button>
+                        </div>
+                    </div>`;
+            }
+        },
+
+        saveEnt() {
+            Core.add('entradas', {
+                data: document.getElementById('e_data').value,
+                desc: document.getElementById('e_desc').value,
+                valor: parseFloat(document.getElementById('e_val').value) || 0,
+                cat: document.getElementById('e_cat').value,
+                met: document.getElementById('e_met').value
+            });
+            this.render();
+        },
+
+        saveSai() {
+            const t = parseFloat(document.getElementById('s_tot').value) || 0;
+            const tp = parseInt(document.getElementById('s_tp').value) || 1;
+            const pg = parseInt(document.getElementById('s_pg').value) || 0;
+            Core.add('saidas', {
+                data: document.getElementById('s_data').value,
+                desc: document.getElementById('s_desc').value,
+                total: t, tp: tp, pg: pg, vParc: t/tp
+            });
+            this.render();
+        },
+
+        saveInv() {
+            Core.add('investimentos', {
+                at: document.getElementById('i_at').value,
+                co: document.getElementById('i_co').value,
+                ini: parseFloat(document.getElementById('i_ini').value) || 0,
+                atu: parseFloat(document.getElementById('i_atu').value) || 0
+            });
+            this.render();
+        },
+
+        addCfg(cat, id) {
+            const val = document.getElementById(id).value;
+            if(val) { Core.db.config[cat].push(val); Core.save(); this.render(); }
+        },
+
+        setTheme(t) {
+            document.body.className = t === 'dark' ? '' : 'theme-' + t;
+        }
+    };
+
+    setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString(); }, 1000);
+    window.onload = () => UI.render();
+</script>
+</body>
+</html>
